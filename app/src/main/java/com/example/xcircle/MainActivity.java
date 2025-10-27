@@ -2,6 +2,8 @@ package com.example.xcircle;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
@@ -20,7 +22,6 @@ public class MainActivity extends AppCompatActivity {
     private String player1;
     private String player2;
 
-    private ThreadExtra th = new ThreadExtra();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,6 +39,33 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        boolean game = true;
+        Thread timer = new Thread(new Runnable() {
+            @Override
+            public void run(){
+                //super.run();
+                int counter = 0;
+                Log.d("msg","TimerThread started.");
+                while (game) {
+                    counter++;
+                    SystemClock.sleep(1000);
+                    Log.d("TIMER", "run: i = " + counter);
+
+                    int finalCounter = counter;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            TextView textView = findViewById(R.id.textView5);
+                            textView.setText("Timer: " + finalCounter);
+                        }
+                    });
+
+                }
+                Log.d("msg", "TimerThread finished.");
+            }
+        });
+      timer.start();
     }
 
 
@@ -63,10 +91,6 @@ public class MainActivity extends AppCompatActivity {
         image.setImageResource(R.drawable.blank);
     }
     public void move(View view) {
-        if (game.TurnCount() == 0) {
-            th.start();
-        }
-
         String tag = (String)view.getTag();
         String winner;
         int row = tag.charAt(0) - '0';
@@ -93,14 +117,12 @@ public class MainActivity extends AppCompatActivity {
         }
         if (game.checkWin())
         {
-            th.changeFlag();
             Intent intent = new Intent(this, WinnerPOV.class);
             intent.putExtra("winner", winner);
             startActivity(intent);
         }
         else if (game.checkTie())
         {
-            th.changeFlag();
             Intent intent = new Intent(this, ItsAtie.class);
             startActivity(intent);
         }
